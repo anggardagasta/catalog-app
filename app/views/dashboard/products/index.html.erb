@@ -1,0 +1,70 @@
+<div class="page-header">
+  <h1>Products</h1>
+  <%= link_to "New", new_dashboard_product_path, class: "btn btn-primary" %>
+</div>
+
+<div class="filters">
+  <%= form_with url: dashboard_products_path, method: :get, local: true, class: "filter-form" do |form| %>
+    <div class="filter-group">
+      <%= form.text_field :search, placeholder: "Search products...", value: params[:search], class: "form-control" %>
+      
+      <%= form.select :category_id, 
+          options_for_select([["All Categories", ""]] + @categories.map { |cat| [cat['name'], cat['id']] }, params[:category_id]),
+          {},
+          { class: "form-control" } %>
+      
+      <%= form.select :publish,
+          options_for_select([["All", ""], ["Published", "true"], ["Unpublished", "false"]], params[:publish]),
+          {},
+          { class: "form-control" } %>
+      
+      <%= form.submit "Filter", class: "btn btn-success" %>
+      <%= link_to "Clear", dashboard_products_path, class: "btn btn-default" %>
+    </div>
+  <% end %>
+</div>
+
+<div class="table-container">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if @products.any? %>
+        <% @products.each do |product| %>
+          <tr>
+            <td><%= product['name'] %></td>
+            <td><%= product['category'] ? product['category']['name'] : "No Category" %></td>
+            <td>
+              <span class="status-badge <%= product['publish'] ? 'published' : 'unpublished' %>">
+                <%= product['publish'] ? "Published" : "Unpublished" %>
+              </span>
+            </td>
+            <td class="actions">
+              <%= link_to "View", dashboard_product_path(product['id']), class: "btn btn-sm btn-success" %>
+              <%= link_to "Edit", edit_dashboard_product_path(product['id']), class: "btn btn-sm btn-warning" %>
+              <%= link_to "Delete", dashboard_product_path(product['id']), 
+                  data: { "turbo-method": :delete, "turbo-confirm": "Are you sure?" },
+                  class: "btn btn-sm btn-danger" %>
+            </td>
+          </tr>
+        <% end %>
+      <% else %>
+        <tr>
+          <td colspan="4" class="text-center">No products found</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<% if false %>
+  <div class="pagination-container">
+    <%= paginate @products %>
+  </div>
+<% end %>

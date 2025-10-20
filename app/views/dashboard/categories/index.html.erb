@@ -1,0 +1,59 @@
+<div class="page-header">
+  <h1>Categories</h1>
+  <%= link_to "New", new_dashboard_category_path, class: "btn btn-primary" %>
+</div>
+
+<div class="filters">
+  <%= form_with url: dashboard_categories_path, method: :get, local: true, class: "filter-form" do |form| %>
+    <div class="filter-group">
+      <%= form.text_field :search, placeholder: "Search categories...", value: params[:search], class: "form-control" %>
+      
+      <%= form.select :publish,
+          options_for_select([["All", ""], ["Published", "true"], ["Unpublished", "false"]], params[:publish]),
+          {},
+          { class: "form-control" } %>
+      
+      <%= form.submit "Filter", class: "btn btn-success" %>
+      <%= link_to "Clear", dashboard_categories_path, class: "btn btn-default" %>
+    </div>
+  <% end %>
+</div>
+
+<div class="table-container">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Products Count</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if @categories.any? %>
+        <% @categories.each do |category| %>
+          <tr>
+            <td><%= category['name'] %></td>
+            <td><%= category['products_count'] %></td>
+            <td>
+              <span class="status-badge <%= category['publish'] ? 'published' : 'unpublished' %>">
+                <%= category['publish'] ? "Published" : "Unpublished" %>
+              </span>
+            </td>
+            <td class="actions">
+              <%= link_to "View", dashboard_category_path(category['id']), class: "btn btn-sm btn-success" %>
+              <%= link_to "Edit", edit_dashboard_category_path(category['id']), class: "btn btn-sm btn-warning" %>
+              <%= link_to "Delete", dashboard_category_path(category['id']), 
+                  data: { "turbo-method": :delete, "turbo-confirm": "Are you sure?" },
+                  class: "btn btn-sm btn-danger" %>
+            </td>
+          </tr>
+        <% end %>
+      <% else %>
+        <tr>
+          <td colspan="4" class="text-center">No categories found</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

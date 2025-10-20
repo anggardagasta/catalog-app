@@ -1,0 +1,295 @@
+<div class="page-header">
+  <h1><%= @category['name'] %></h1>
+  <div class="actions">
+    <%= link_to "Edit", edit_dashboard_category_path(@category['id']), class: "btn btn-warning" %>
+    <%= link_to "Back", dashboard_categories_path, class: "btn btn-secondary" %>
+  </div>
+</div>
+
+<div class="category-details">
+  <div class="detail-card">
+    <h3>Category Information</h3>
+    
+    <div class="detail-row">
+      <label>Name:</label>
+      <span><%= @category['name'] %></span>
+    </div>
+    
+    <div class="detail-row">
+      <label>Status:</label>
+      <span class="status-badge <%= @category['publish'] ? 'published' : 'unpublished' %>">
+        <%= @category['publish'] ? "Published" : "Unpublished" %>
+      </span>
+    </div>
+    
+    <div class="detail-row">
+      <label>Products Count:</label>
+      <span><%= @category['products_count'] %></span>
+    </div>
+    
+    <div class="detail-row">
+      <label>Created:</label>
+      <span><%= Date.parse(@category['created_at']).strftime("%B %d, %Y at %I:%M %p") %></span>
+    </div>
+    
+    <div class="detail-row">
+      <label>Last Updated:</label>
+      <span><%= Date.parse(@category['updated_at']).strftime("%B %d, %Y at %I:%M %p") %></span>
+    </div>
+  </div>
+</div>
+
+<% if @products.any? %>
+  <div class="products-section">
+    <div class="section-header">
+      <h3>Products in this Category</h3>
+      <%= link_to "View All Products", dashboard_products_path(category_id: @category['id']), class: "btn btn-secondary" %>
+    </div>
+    
+    <div class="products-grid">
+      <% @products.each do |product| %>
+        <div class="product-card">
+          <h4><%= link_to product['name'], dashboard_product_path(product['id']), class: "product-link" %></h4>
+          <span class="status-badge <%= product['publish'] ? 'published' : 'unpublished' %>">
+            <%= product['publish'] ? "Published" : "Unpublished" %>
+          </span>
+        </div>
+      <% end %>
+    </div>
+    
+    <% if @category['products_count'] > @products.count %>
+      <div class="more-products">
+        <p>Showing <%= @products.count %> of <%= @category['products_count'] %> products</p>
+        <%= link_to "View All Products in #{@category['name']}", dashboard_products_path(category_id: @category['id']), class: "btn btn-outline-secondary" %>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="empty-state">
+    <h3>No Products</h3>
+    <p>This category doesn't have any products yet.</p>
+    <%= link_to "Add Product", new_dashboard_product_path(category_id: @category['id']), class: "btn btn-primary" %>
+  </div>
+<% end %>
+
+<div class="danger-zone">
+  <h3>Danger Zone</h3>
+  <% if @category['products_count'] > 0 %>
+    <p>This category has <%= @category['products_count'] %> product(s). You must remove or reassign all products before deleting this category.</p>
+    <button class="btn btn-danger" disabled>Cannot Delete Category</button>
+  <% else %>
+    <p>Once you delete a category, there is no going back. Please be certain.</p>
+    <%= link_to "Delete Category", dashboard_category_path(@category['id']), 
+        data: { "turbo-method": :delete, "turbo-confirm": "Are you sure you want to delete this category? This action cannot be undone." },
+        class: "btn btn-danger" %>
+  <% end %>
+</div>
+
+<style>
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+  }
+
+  .actions {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .btn {
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: 4px;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-block;
+  }
+
+  .btn-primary {
+    background-color: #22c55e;
+    color: white;
+  }
+
+  .btn-secondary {
+    background-color: #22c55e;
+    color: white;
+  }
+
+  .btn-outline-primary {
+    background-color: transparent;
+    color: #22c55e;
+    border: 1px solid #22c55e;
+  }
+
+  .btn-outline-secondary {
+    background-color: transparent;
+    color: #22c55e;
+    border: 1px solid #22c55e;
+  }
+
+  .btn-danger {
+    background-color: #22c55e;
+    color: white;
+  }
+
+  .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .category-details {
+    margin-bottom: 3rem;
+  }
+
+  .detail-card {
+    background: white;
+    border-radius: 8px;
+    padding: 2rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .detail-card h3 {
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+    color: #333;
+  }
+
+  .detail-row {
+    display: flex;
+    margin-bottom: 1rem;
+    align-items: center;
+  }
+
+  .detail-row label {
+    font-weight: 600;
+    min-width: 120px;
+    color: #666;
+  }
+
+  .detail-row span {
+    flex: 1;
+  }
+
+  .detail-row span.status-badge {
+    flex: none;
+    display: inline-block;
+  }
+
+  .status-badge {
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .status-badge.published {
+    background-color: #d4edda;
+    color: #155724;
+  }
+
+  .status-badge.unpublished {
+    background-color: #f8d7da;
+    color: #721c24;
+  }
+
+  .products-section {
+    margin-bottom: 3rem;
+  }
+
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .section-header h3 {
+    margin: 0;
+    color: #333;
+  }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .product-card {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .product-card .status-badge {
+    align-self: flex-start;
+  }
+
+  .product-card h4 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .product-link {
+    color: #22c55e;
+    text-decoration: none;
+  }
+
+  .product-link:hover {
+    text-decoration: underline;
+  }
+
+  .more-products {
+    text-align: center;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+  }
+
+  .more-products p {
+    margin-bottom: 1rem;
+    color: #666;
+  }
+
+  .empty-state {
+    background: white;
+    border-radius: 8px;
+    padding: 3rem;
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .empty-state h3 {
+    margin-top: 0;
+    color: #666;
+  }
+
+  .empty-state p {
+    color: #999;
+    margin-bottom: 1.5rem;
+  }
+
+  .danger-zone {
+    background: white;
+    border: 1px solid #dc3545;
+    border-radius: 8px;
+    padding: 2rem;
+  }
+
+  .danger-zone h3 {
+    color: #dc3545;
+    margin-top: 0;
+    margin-bottom: 1rem;
+  }
+
+  .danger-zone p {
+    color: #666;
+    margin-bottom: 1rem;
+  }
+</style>
